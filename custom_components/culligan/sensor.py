@@ -81,6 +81,13 @@ def _datapoint_unique_suffix(datapoint_id: str) -> str:
     return f"{slug}_{digest}"
 
 
+def _error_flags_state(value):
+    """Return a short count for a list of historical error flags."""
+    if isinstance(value, (list, tuple, set)):
+        return len(value)
+    return value
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
@@ -561,8 +568,18 @@ class SoftenerSensor(CulliganBaseEntity, SensorEntity):
             parsed = _parse_device_datetime(self.device.get_property_value(SENSOR_ID))
             return parsed.date() if parsed else None
         else:
-            LOGGER.debug(f"For {SENSOR_ID} got: {self.device.get_property_value(SENSOR_ID)}")
-            return self.device.get_property_value(SENSOR_ID)
+            value = self.device.get_property_value(SENSOR_ID)
+            LOGGER.debug(f"For {SENSOR_ID} got: {value}")
+            if SENSOR_ID == PROPERTY_VALUE_MAP["error_flags"]:
+                return _error_flags_state(value)
+            return value
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        """Expose the full historical error flags without putting them in the state."""
+        if self.sensor_id != PROPERTY_VALUE_MAP["error_flags"]:
+            return None
+        return {"error_flags": self.device.get_property_value(self.sensor_id)}
 
     @property
     def icon(self) -> str | None:
