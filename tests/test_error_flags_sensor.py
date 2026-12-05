@@ -38,5 +38,6 @@ def test_error_flags_state_is_count_and_retains_other_scalar_values():
 def test_error_flags_sensor_exposes_full_values_as_attribute():
     source = SENSOR_PATH.read_text()
 
-    assert 'if SENSOR_ID == PROPERTY_VALUE_MAP["error_flags"]:' in source
+    assert 'if SENSOR_ID in {PROPERTY_VALUE_MAP["error_flags"], "error_flags"}:' in source
+    assert 'if self.sensor_id not in {PROPERTY_VALUE_MAP["error_flags"], "error_flags"}:' in source
     assert 'return {"error_flags": self.device.get_property_value(self.sensor_id)}' in source

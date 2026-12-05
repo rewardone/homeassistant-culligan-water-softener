@@ -570,14 +570,14 @@ class SoftenerSensor(CulliganBaseEntity, SensorEntity):
         else:
             value = self.device.get_property_value(SENSOR_ID)
             LOGGER.debug(f"For {SENSOR_ID} got: {value}")
-            if SENSOR_ID == PROPERTY_VALUE_MAP["error_flags"]:
+            if SENSOR_ID in {PROPERTY_VALUE_MAP["error_flags"], "error_flags"}:
                 return _error_flags_state(value)
             return value
 
     @property
     def extra_state_attributes(self) -> dict | None:
         """Expose the full historical error flags without putting them in the state."""
-        if self.sensor_id != PROPERTY_VALUE_MAP["error_flags"]:
+        if self.sensor_id not in {PROPERTY_VALUE_MAP["error_flags"], "error_flags"}:
             return None
         return {"error_flags": self.device.get_property_value(self.sensor_id)}
 
